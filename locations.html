@@ -36,7 +36,7 @@
     "addressCountry": "ZA"
   },
   "areaServed": [
-    "Kenwyn","Claremont","Rondebosch","Newlands","Kenilworth","Plumstead","Constantia",
+    "Kenwyn","Claremont","Rondebosch","Newlands","Kenilworth","Plumstead","Constantia","Wynberg","Diep River","Bergvliet","Tokai","Retreat",
     "Durbanville","Bellville","Brackenfell","Parow","Epping","Montague Gardens",
     "Cape Town CBD","Gardens","Woodstock","Salt River","Observatory",
     "Sea Point","Green Point","Bantry Bay","Camps Bay","Hout Bay","Llandudno",
@@ -688,6 +688,8 @@
     font-size:0.95rem;
   }
   .radius-strip b{color:var(--amber);}
+  .suburb-tags a span{transition:border-color .2s,color .2s;}
+  .suburb-tags a:hover span{border-color:var(--copper-light);color:var(--copper-light);}
 </style>
 </head>
 <body>
@@ -756,22 +758,27 @@
     <div class="section-head">
       <div class="eyebrow">Service Areas</div>
       <h2>Suburbs We Work In</h2>
-      <p>Not seeing your suburb listed? Get in touch anyway — chances are we still cover it.</p>
+      <p>Tap a suburb for local info and rates. Not seeing yours? Get in touch anyway — chances are we still cover it.</p>
     </div>
 
     <div class="region-grid">
       <div class="region-card">
         <span class="region-tag">Home Base</span>
         <h3>Southern Suburbs</h3>
-        <p class="region-copy">Our home turf — based right in Kenwyn, so Claremont, Rondebosch, Newlands, Kenilworth, Plumstead and Constantia get our fastest response times. Same-day callouts, fault finding, DB board upgrades and CoC certificates across the Southern Suburbs.</p>
+        <p class="region-copy">Our home turf — based right in Kenwyn, so Claremont, Rondebosch, Newlands, Kenilworth, Plumstead, Wynberg, Constantia and Tokai get our fastest response times. Same-day callouts, fault finding, DB board upgrades and CoC certificates across the Southern Suburbs.</p>
         <div class="suburb-tags">
-          <span class="home">Kenwyn</span>
-          <span>Claremont</span>
-          <span>Rondebosch</span>
-          <span>Newlands</span>
-          <span>Kenilworth</span>
-          <span>Plumstead</span>
-          <span>Constantia</span>
+          <a href="areas/kenwyn.html"><span class="home">Kenwyn</span></a>
+          <a href="areas/claremont.html"><span>Claremont</span></a>
+          <a href="areas/rondebosch.html"><span>Rondebosch</span></a>
+          <a href="areas/newlands.html"><span>Newlands</span></a>
+          <a href="areas/kenilworth.html"><span>Kenilworth</span></a>
+          <a href="areas/plumstead.html"><span>Plumstead</span></a>
+          <a href="areas/constantia.html"><span>Constantia</span></a>
+          <a href="areas/wynberg.html"><span>Wynberg</span></a>
+          <a href="areas/diep-river.html"><span>Diep River</span></a>
+          <a href="areas/bergvliet.html"><span>Bergvliet</span></a>
+          <a href="areas/tokai.html"><span>Tokai</span></a>
+          <a href="areas/retreat.html"><span>Retreat</span></a>
         </div>
       </div>
 
@@ -821,7 +828,7 @@
         <h3>West Coast &amp; Blouberg</h3>
         <p class="region-copy">Covering Table View, Blouberg, Parklands, Milnerton, Century City, Killarney Gardens and Blackheath — new installations, fault finding, and Certificate of Compliance electricians for the West Coast corridor.</p>
         <div class="suburb-tags">
-          <span>Table View</span>
+          <a href="areas/table-view.html"><span>Table View</span></a>
           <span>Blouberg</span>
           <span>Parklands</span>
           <span>Milnerton</span>
