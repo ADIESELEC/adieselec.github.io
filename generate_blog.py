@@ -848,6 +848,7 @@ SITEMAP_PAGES = [
     ("/pricing.html", "monthly", "0.9"),
     ("/coc.html", "monthly", "0.9"),
     ("/solar.html", "monthly", "0.9"),
+    ("/fans.html", "monthly", "0.8"),
     ("/locations.html", "monthly", "0.9"),
     ("/blog/index.html", "weekly", "0.8"),
     ("/privacy-policy.html", "yearly", "0.3"),
