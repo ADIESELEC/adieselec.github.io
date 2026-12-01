@@ -343,12 +343,95 @@ def get_existing_slugs() -> set:
     return slugs
 
 
+USED_TOPICS_FILE = "used_topics.json"
+_STOP = {"a","an","the","and","or","for","to","of","in","on","is","are","your","you","my","i",
+         "do","does","how","what","why","when","should","can","it","with","cape","town","homes",
+         "home","homeowners","homeowner","guide","s"}
+
+
+def _stem(w: str) -> str:
+    for suf in ("ation", "ing", "es", "s"):
+        if w.endswith(suf) and len(w) - len(suf) >= 3:
+            return w[: -len(suf)]
+    return w
+
+
+def _words(text: str) -> set:
+    return {_stem(w) for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in _STOP and len(w) > 2}
+
+
+def load_used_topics() -> list:
+    if os.path.exists(USED_TOPICS_FILE):
+        try:
+            with open(USED_TOPICS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, list):
+                return data
+        except (OSError, json.JSONDecodeError):
+            pass
+    return []
+
+
+def existing_post_titles() -> list:
+    titles = []
+    if not os.path.isdir(BLOG_DIR):
+        return titles
+    for fname in os.listdir(BLOG_DIR):
+        if not fname.endswith(".html") or fname == "index.html":
+            continue
+        try:
+            with open(os.path.join(BLOG_DIR, fname), "r", encoding="utf-8") as f:
+                content = f.read()
+        except OSError:
+            continue
+        if re.search(r'name="robots"\s+content="[^"]*noindex', content, re.IGNORECASE):
+            continue
+        m = re.search(r"<title>(.*?)</title>", content, re.IGNORECASE | re.DOTALL)
+        if m:
+            titles.append(m.group(1))
+    return titles
+
+
+def too_similar(topic: str, titles: list, threshold: float = 0.5) -> bool:
+    """True if the topic shares most of its key words with an existing post,
+    so we don't publish the same article twice under a new title."""
+    tw = _words(topic)
+    if not tw:
+        return False
+    for t in titles:
+        ow = _words(t)
+        if ow and len(tw & ow) / min(len(tw), len(ow)) >= threshold:
+            return True
+    return False
+
+
 def choose_topic() -> str:
-    """Pick a topic from the pool, preferring ones not already used."""
-    existing = get_existing_slugs()
-    unused = [t for t in TOPIC_POOL if slugify(t) not in existing]
-    pool = unused if unused else TOPIC_POOL
-    return random.choice(pool)
+    """Pick a topic not used before and not too close to an existing post."""
+    used = set(load_used_topics())
+    titles = existing_post_titles()
+    fresh = [t for t in TOPIC_POOL if t not in used and not too_similar(t, titles)]
+    if not fresh:
+        print("No fresh topics left in topics.json - add new questions to keep "
+              "the blog from repeating itself. Skipping this week.", file=sys.stderr)
+        sys.exit(0)
+    return random.choice(fresh)
+
+
+def mark_topic_used(topic: str) -> None:
+    used = load_used_topics()
+    if topic not in used:
+        used.append(topic)
+    with open(USED_TOPICS_FILE, "w", encoding="utf-8") as f:
+        json.dump(used, f, indent=2, ensure_ascii=False)
+
+
+def article_looks_valid(article_html: str) -> bool:
+    """Guard against publishing junk (e.g. the model replying with a single
+    status line instead of an article)."""
+    text = re.sub(r"<[^>]+>", " ", article_html)
+    words = len(text.split())
+    has_heading = re.search(r"<h2[\s>]", article_html, re.IGNORECASE) is not None
+    return words >= 400 and has_heading
 
 
 def build_prompt(topic: str) -> str:
@@ -819,6 +902,10 @@ def main():
     print(f"Selected topic: {topic}")
 
     article_html = generate_article_html(token, topic)
+    if not article_looks_valid(article_html):
+        print("ERROR: generated article is too short or has no headings - not publishing.",
+              file=sys.stderr)
+        sys.exit(1)
     title = extract_title(article_html, fallback=topic)
 
     # Simple meta description: strip tags from the first <p> paragraph.
@@ -846,6 +933,7 @@ def main():
         f.write(full_page)
 
     print(f"Blog post written to: {safe_path}")
+    mark_topic_used(topic)
 
     # Regenerate the blog index so the new post is immediately listed.
     index_html = generate_index_html()
