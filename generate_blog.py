@@ -783,6 +783,11 @@ def generate_sitemap_xml() -> str:
         local = "index.html" if path == "/" else path.lstrip("/")
         if os.path.exists(local):
             entries.append((SITE_URL + path, _file_lastmod(local), freq, prio))
+    # Suburb landing pages (built by build_area_pages.py)
+    if os.path.isdir("areas"):
+        for fname in sorted(os.listdir("areas")):
+            if fname.endswith(".html"):
+                entries.append((f"{SITE_URL}/areas/{fname}", _file_lastmod(os.path.join("areas", fname)), "monthly", "0.8"))
     if os.path.isdir(BLOG_DIR):
         for fname in sorted(os.listdir(BLOG_DIR), reverse=True):
             if not fname.endswith(".html") or fname == "index.html":
