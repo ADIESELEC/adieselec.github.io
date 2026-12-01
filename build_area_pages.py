@@ -179,6 +179,72 @@ AREAS = [
             "EV charger installations",
         ],
         "nearby": [],
+        "response": "far",
+    },
+    {
+        "slug": "bellville", "name": "Bellville", "region": "Northern Suburbs",
+        "intro": "Bellville mixes the busy business areas around Tyger Valley and the Bellville CBD with established family homes. We do maintenance and fault work for offices and shops, and home electrical work for Bellville households.",
+        "jobs": [
+            "Electrical maintenance for offices, shops and medical rooms",
+            "DB board upgrades in established homes",
+            "COCs for property sales and rentals",
+            "Inverter and battery backup for homes and small businesses",
+            "Tracing faults that keep tripping the power",
+        ],
+        "nearby": ["durbanville", "goodwood", "brackenfell", "kuils-river"],
+        "response": "far",
+    },
+    {
+        "slug": "durbanville", "name": "Durbanville", "region": "Northern Suburbs",
+        "intro": "Durbanville has everything from older homes near the village to newer estates further out, and many bigger properties with pools, gate motors and garden lighting. Solar and backup power are some of the most common jobs we do here.",
+        "jobs": [
+            "Solar and hybrid inverter installations",
+            "EV charger installations",
+            "Pool pump, gate motor and garden lighting wiring",
+            "Single-phase COCs for house sales",
+            "DB board upgrades and surge protection",
+        ],
+        "nearby": ["bellville", "brackenfell", "kuils-river", "goodwood"],
+        "response": "far",
+    },
+    {
+        "slug": "brackenfell", "name": "Brackenfell", "region": "Northern Suburbs",
+        "intro": "Brackenfell is mainly family homes, many extended over the years with extra rooms, flats and garages. Extensions like these often leave circuits overloaded or a DB board with no space left, which is where we come in.",
+        "jobs": [
+            "Sorting out overloaded circuits after extensions",
+            "DB board replacements with room to grow",
+            "Supplies to granny flats and garages",
+            "Single-phase COCs",
+            "Inverter and solar installations",
+        ],
+        "nearby": ["kuils-river", "durbanville", "bellville", "goodwood"],
+        "response": "far",
+    },
+    {
+        "slug": "goodwood", "name": "Goodwood", "region": "Northern Suburbs",
+        "intro": "Goodwood is one of the older suburbs on this side of the city, with plenty of homes whose original wiring and DB boards are now many decades old. Bringing these up to standard, and passing a COC for a sale, is a lot of what we do here.",
+        "jobs": [
+            "COC inspections and the repairs needed to pass",
+            "Rewiring and DB upgrades in older homes",
+            "Adding earth leakage protection",
+            "Fault finding and tripping breakers",
+            "Extra plugs and dedicated appliance circuits",
+        ],
+        "nearby": ["bellville", "durbanville", "brackenfell", "kuils-river"],
+        "response": "far",
+    },
+    {
+        "slug": "kuils-river", "name": "Kuils River", "region": "Northern Suburbs",
+        "intro": "Kuils River has a mix of established homes and newer developments. Whether it's an older house that needs a COC to sell or a newer home that needs backup power, we cover Kuils River for repairs and new installations.",
+        "jobs": [
+            "Single-phase COCs for sales and rentals",
+            "Inverter and battery backup installations",
+            "DB board upgrades",
+            "Fault finding and repairs",
+            "Outdoor lighting and gate motor wiring",
+        ],
+        "nearby": ["brackenfell", "bellville", "durbanville", "goodwood"],
+        "response": "far",
     },
 ]
 
@@ -276,6 +342,9 @@ def build_page(a, by_slug):
         (f"Can you issue a COC for my {a['name']} property?",
          "Yes. Single-phase COCs are done and signed off by us as a registered electrical contractor (WC 04400) with a registered single-phase tester (ETSP 05047), from R1,500. Three-phase COCs are arranged through a registered partner."),
         (f"How quickly can you get to {a['name']}?",
+         (f"We cover {a['name']} from our Kenwyn base, usually the same day or the next day depending on the job. "
+          f"WhatsApp or call {PHONE_DISPLAY} and we'll give you a time.")
+         if a.get("response") == "far" else
          f"We're based in Kenwyn and offer same-day response on most call-outs. WhatsApp or call {PHONE_DISPLAY} and we'll give you a time."),
     ]
 
