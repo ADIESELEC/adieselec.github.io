@@ -304,14 +304,27 @@ def check_environment() -> str:
     return token
 
 
-def slugify(text: str) -> str:
-    """Convert a string into a safe, URL/filename-friendly slug."""
+def slugify(text: str, max_len: int = 60) -> str:
+    """Convert a string into a short, clean URL/filename-friendly slug.
+
+    Cuts at a word boundary (never mid-word) and never leaves a trailing
+    dash, so we don't publish URLs like '...-for-your-hom.html'.
+    """
     text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
     text = text.lower()
     text = re.sub(r"[^a-z0-9\s-]", "", text)
     text = re.sub(r"\s+", "-", text).strip("-")
     text = re.sub(r"-+", "-", text)
-    return text[:80] or "blog-post"
+    if len(text) > max_len:
+        cut = text[:max_len + 1]
+        text = cut[:cut.rfind("-")] if "-" in cut else text[:max_len]
+    # Don't end a slug on a filler word ("...-is-a-risky", "...-cape-town-what").
+    filler = {"a", "an", "the", "and", "or", "for", "to", "of", "in", "on",
+              "is", "are", "your", "with", "what", "why", "how", "heres"}
+    parts = [w for w in text.strip("-").split("-") if w]
+    while len(parts) > 3 and parts[-1] in filler:
+        parts.pop()
+    return "-".join(parts) or "blog-post"
 
 
 def get_existing_slugs() -> set:
@@ -614,6 +627,10 @@ def generate_index_html() -> str:
             except OSError:
                 continue
 
+            # Skip redirect/noindex stubs so they don't appear as posts.
+            if re.search(r'name="robots"\s+content="[^"]*noindex', content, re.IGNORECASE):
+                continue
+
             title_match = re.search(r"<title>(.*?)</title>", content, re.IGNORECASE | re.DOTALL)
             if title_match:
                 title = title_match.group(1).strip()
@@ -741,6 +758,53 @@ def generate_index_html() -> str:
 """
 
 
+SITE_URL = "https://adieselectrical.co.za"
+# Top-level pages to include in sitemap.xml (path, changefreq, priority).
+SITEMAP_PAGES = [
+    ("/", "monthly", "1.0"),
+    ("/pricing.html", "monthly", "0.9"),
+    ("/coc.html", "monthly", "0.9"),
+    ("/solar.html", "monthly", "0.9"),
+    ("/locations.html", "monthly", "0.9"),
+    ("/blog/index.html", "weekly", "0.8"),
+    ("/privacy-policy.html", "yearly", "0.3"),
+]
+
+
+def _file_lastmod(path: str) -> str:
+    return datetime.fromtimestamp(os.path.getmtime(path)).strftime("%Y-%m-%d")
+
+
+def generate_sitemap_xml() -> str:
+    """Rebuild sitemap.xml from the site's pages and every live blog post
+    (redirect/noindex stubs are left out)."""
+    entries = []
+    for path, freq, prio in SITEMAP_PAGES:
+        local = "index.html" if path == "/" else path.lstrip("/")
+        if os.path.exists(local):
+            entries.append((SITE_URL + path, _file_lastmod(local), freq, prio))
+    if os.path.isdir(BLOG_DIR):
+        for fname in sorted(os.listdir(BLOG_DIR), reverse=True):
+            if not fname.endswith(".html") or fname == "index.html":
+                continue
+            fpath = os.path.join(BLOG_DIR, fname)
+            with open(fpath, "r", encoding="utf-8") as f:
+                content = f.read()
+            if re.search(r'name="robots"\s+content="[^"]*noindex', content, re.IGNORECASE):
+                continue
+            mod = re.search(r'<meta property="article:modified_time" content="(\d{4}-\d{2}-\d{2})', content)
+            pub = re.match(r"(\d{4}-\d{2}-\d{2})-", fname)
+            lastmod = mod.group(1) if mod else (pub.group(1) if pub else _file_lastmod(fpath))
+            entries.append((f"{SITE_URL}/blog/{fname}", lastmod, "yearly", "0.7"))
+    urls = "\n".join(
+        f"<url>\n<loc>{loc}</loc>\n<lastmod>{lm}</lastmod>\n<changefreq>{cf}</changefreq>\n<priority>{pr}</priority>\n</url>"
+        for loc, lm, cf, pr in entries
+    )
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            f"{urls}\n</urlset>\n")
+
+
 def main():
     token = check_environment()
 
@@ -785,6 +849,11 @@ def main():
         f.write(index_html)
 
     print(f"Blog index updated: {index_path}")
+
+    # Keep sitemap.xml in step so Google finds the new post quickly.
+    with open("sitemap.xml", "w", encoding="utf-8") as f:
+        f.write(generate_sitemap_xml())
+    print("sitemap.xml updated")
 
 
 if __name__ == "__main__":
